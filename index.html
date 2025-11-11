@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Contra Incendios - ESTRIP</title>
+    <style>
+        :root {
+            --navy-blue: #001F3F;
+            --white: #FFFFFF;
+            --red: #DC143C;
+            --light-gray: #F5F5F5;
+            --medium-gray: #E0E0E0;
+            --dark-gray: #333333;
+            --accent-blue: #1E5A8E;
+            --gold: #FFD700;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--navy-blue) 0%, var(--accent-blue) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .presentation-container {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: var(--navy-blue);
+            color: var(--white);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--red);
+        }
+
+        .header-left {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .header-right {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .slide-container {
+            position: relative;
+            min-height: 600px;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            padding: 40px 50px;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            position: relative;
+        }
+
+        .slide.prev {
+            transform: translateX(-100%);
+        }
+
+        /* Slide 1 - Cover */
+        .cover-slide {
+            background: linear-gradient(135deg, var(--navy-blue) 0%, var(--accent-blue) 100%);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .emblem {
+            width: 100px;
+            height: 100px;
+            border: 3px solid var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .cover-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            line-height: 1.3;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cover-subtitle {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+
+        .institution-info {
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .institution-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .authors-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 30px 0;
+            font-size: 13px;
+            max-width: 800px;
+        }
+
+        .author {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 5px;
+            border-left: 3px solid var(--gold);
+        }
+
+        .course-info {
+            margin-top: 30px;
+            font-size: 14px;
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .course-info div {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 20px;
+            border-radius: 5px;
+        }
+
+        /* Slide 2 - Agenda */
+        .agenda-slide h2 {
+            color: var(--navy-blue);
+            font-size: 36px;
+            margin-bottom: 30px;
+            border-bottom: 4px solid var(--red);
+            padding-bottom: 15px;
+        }
+
+        .agenda-list {
+            list-style: none;
+            counter-reset: agenda-counter;
+        }
+
+        .agenda-item {
+            counter-increment: agenda-counter;
+            padding: 18px 25px;
+            margin-bottom: 15px;
+            background: var(--light-gray);
+            border-left: 5px solid var(--navy-blue);
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .agenda-item:hover {
+            background: var(--medium-gray);
+            transform: translateX(10px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .agenda-item::before {
+            content: counter(agenda-counter);
+            position: absolute;
+            left: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--navy-blue);
+            color: var(--white);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Slide 3 - Introduction */
+        .intro-slide h2 {
+            color: var(--navy-blue);
+            font-size: 36px;
+            margin-bottom: 30px;
+            border-bottom: 4px solid var(--red);
+            padding-bottom: 15px;
+        }
+
+        .intro-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .intro-card {
+            background: var(--light-gray);
+            padding: 25px;
+            border-radius: 10px;
+            border-top: 4px solid var(--navy-blue);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .intro-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .intro-card h3 {
+            color: var(--red);
+            font-size: 18px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .intro-card p {
+            color: var(--dark-gray);
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .intro-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* Slide 4 - Analysis */
+        .analysis-slide h2 {
+            color: var(--navy-blue);
+            font-size: 36px;
+            margin-bottom: 30px;
+            border-bottom: 4px solid var(--red);
+            padding-bottom: 15px;
+        }
+
+        .analysis-section {
+            margin-bottom: 25px;
+            background: var(--light-gray);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid var(--accent-blue);
+        }
+
+        .analysis-section h3 {
+            color: var(--navy-blue);
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .analysis-section h3::before {
+            content: "▶";
+            color: var(--red);
+            font-size: 14px;
+        }
+
+        .analysis-section p {
+            color: var(--dark-gray);
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .cost-highlight {
+            background: var(--navy-blue);
+            color: var(--white);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        /* Slide 5 - Conclusions */
+        .conclusions-slide h2 {
+            color: var(--navy-blue);
+            font-size: 36px;
+            margin-bottom: 30px;
+            border-bottom: 4px solid var(--red);
+            padding-bottom: 15px;
+        }
+
+        .conclusion-item {
+            background: var(--light-gray);
+            padding: 20px 25px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--red);
+            border-radius: 8px;
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--dark-gray);
+            transition: all 0.3s ease;
+        }
+
+        .conclusion-item:hover {
+            background: var(--medium-gray);
+            transform: translateX(10px);
+        }
+
+        .conclusion-item::before {
+            content: "✓";
+            color: var(--red);
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 20px;
+        }
+
+        .final-statement {
+            background: linear-gradient(135deg, var(--navy-blue) 0%, var(--accent-blue) 100%);
+            color: var(--white);
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 30px;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        .footer {
+            background: var(--light-gray);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 3px solid var(--red);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: var(--navy-blue);
+            color: var(--white);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--navy-blue);
+        }
+
+        .slide-dots {
+            display: flex;
+            gap: 10px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--medium-gray);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: var(--navy-blue);
+            transform: scale(1.3);
+        }
+
+        .dot:hover {
+            background: var(--accent-blue);
+        }
+
+        /* Images */
+        .slide-image {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin: 20px auto;
+            display: block;
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .image-grid img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 30px 25px;
+            }
+
+            .cover-title {
+                font-size: 22px;
+            }
+
+            .cover-subtitle {
+                font-size: 16px;
+            }
+
+            .authors-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .intro-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .image-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .course-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            h2 {
+                font-size: 28px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="header">
+            <div class="header-left">ARMADA DEL ECUADOR - ESTRIP</div>
+            <div class="header-right">Noviembre 2025</div>
+        </div>
+
+        <div class="slide-container">
+            <!-- Slide 1: Cover -->
+            <div class="slide cover-slide active" id="slide1">
+                <img src="logo_are_are.png" alt="Logo Armada del Ecuador" width="80" height="auto" class="logo">
+                <h1 class="cover-title">ESTUDIO DE CASO SOBRE IMPLEMENTACIÓN DE UN SISTEMA CONTRA INCENDIOS EN LA ESCUELA DE PERFECCIONAMIENTO DE TRIPULANTES</h1>
+                <p class="cover-subtitle">IMPLICACIONES PARA LA SEGURIDAD OPERATIVA Y LA PREPARACIÓN DEL PERSONAL NAVAL</p>
+                
+                <div class="institution-info">
+                    <div class="institution-name">ARMADA DEL ECUADOR</div>
+                    <div>ESCUELA DE PERFECCIONAMIENTO DE TRIPULANTES</div>
+                    <div>"SUBP. GERARDO RAYMUNDO RAMÍREZ" - GUAYAQUIL</div>
+                </div>
+
+                <div class="authors-grid">
+                    <div class="author">CBOP-MC DELGADO RÍOS OSCAR EDUARDO</div>
+                    <div class="author">CBOP-EL DÍAZ PINOS CÉSAR OMAR</div>
+                    <div class="author">CBOP-ET CHAUCA YUMISEBA LENIN GEOVANNY</div>
+                    <div class="author">CBOP-ET MOTA CAIZA NELSON ALEXI</div>
+                    <div class="author">CBOP-AB SIMBAÑA ESPINOSA NANCY SUSANA</div>
+                    <div class="author">CBOP-SV NEIRA PINO JAHIR ALFREDO</div>
+                </div>
+
+                <div class="course-info">
+                    <div>Curso: CBOP A SGOS</div>
+                    <div>Promoción: 70/71</div>
+                    <div>Grupo: 2</div>
+                    <div>Año: 2025</div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Agenda -->
+            <div class="slide agenda-slide" id="slide2">
+                <h2>AGENDA</h2>
+                <ul class="agenda-list">
+                    <li class="agenda-item">Contexto y Justificación</li>
+                    <li class="agenda-item">Pregunta de Investigación</li>
+                    <li class="agenda-item">Objetivos de la Investigación</li>
+                    <li class="agenda-item">Marco Normativo y Regulatorio</li>
+                    <li class="agenda-item">Componentes Técnicos del Sistema</li>
+                    <li class="agenda-item">Implicaciones para Seguridad Operativa</li>
+                    <li class="agenda-item">Capacitación y Desarrollo de Competencias</li>
+                    <li class="agenda-item">Análisis Costo-Beneficio</li>
+                    <li class="agenda-item">Conclusiones</li>
+                </ul>
+            </div>
+
+            <!-- Slide 3: Introduction -->
+            <div class="slide intro-slide" id="slide3">
+                <h2>INTRODUCCIÓN</h2>
+                <div class="intro-grid">
+                    <div class="intro-card">
+                        <h3>📍 Contexto</h3>
+                        <p>La ESTRIP es un centro de formación especializado que concentra diariamente personal en formación, instructores y equipamiento tecnológico especializado. Presenta riesgos específicos asociados a cargas térmicas elevadas y riesgos eléctricos en áreas que han sido readecuadas para su uso cotidiano.</p>
+                    </div>
+                    <div class="intro-card">
+                        <h3>❓ Pregunta de Investigación</h3>
+                        <p>¿Cómo la implementación de un sistema integral de protección Contra Incendios en la ESTRIP contribuye a la seguridad operativa del establecimiento y fortalece simultáneamente las capacidades del personal naval en gestión de emergencias?</p>
+                    </div>
+                    <div class="intro-card">
+                        <h3>⚠️ Problemática</h3>
+                        <p>La falta de un sistema integral de protección Contra Incendios expone al personal, infraestructura y recursos estratégicos a riesgos significativos. Los riesgos eléctricos y cargas térmicas requieren protección especializada adaptada a contextos militares navales.</p>
+                    </div>
+                    <div class="intro-card">
+                        <h3>🎯 Objetivo</h3>
+                        <p>Analizar la implementación de un sistema integral de protección Contra Incendios en la ESTRIP, evaluando sus implicaciones para la seguridad operativa del establecimiento y la preparación del personal naval mediante investigación documental y análisis de contenido.</p>
+                    </div>
+                </div>
+                <img src="https://user-gen-media-assets.s3.amazonaws.com/seedream_images/43305587-e9f3-4a39-8fa1-99f57f6ca0df.png" alt="Sistema contra incendios en instalación naval" class="slide-image">
+            </div>
+
+            <!-- Slide 4: Analysis -->
+            <div class="slide analysis-slide" id="slide4">
+                <h2>ANÁLISIS</h2>
+                <div class="analysis-section">
+                    <h3>Marco Normativo y Regulatorio</h3>
+                    <p>La Ley de Defensa Contra Incendios del Ecuador establece obligaciones específicas. La Norma Ecuatoriana de la Construcción (NEC-HS-CI) complementa regulaciones generales. Las FF.AA. poseen directivas internas específicas para instalaciones militares, como el Manual del Sistema Integrado de Seguridad de la Armada del Ecuador.</p>
+                </div>
+
+                <div class="analysis-section">
+                    <h3>Componentes Técnicos del Sistema</h3>
+                    <p>Detección Temprana (detectores fotoeléctricos, térmicos, de llama), Alarmas y Notificación (audibles y visuales), Supresión Manual (extintores portátiles, Bocas de Incendio Equipadas), Supresión Automática (sistemas de rociadores), Protección Pasiva (puertas cortafuego, compartimentación, señalización, iluminación de emergencia).</p>
+                </div>
+
+                <div class="image-grid">
+                    <img src="https://user-gen-media-assets.s3.amazonaws.com/seedream_images/5171a307-20e2-4485-a8c4-0ab9406e4f80.png" alt="Componentes técnicos">
+                    <img src="https://user-gen-media-assets.s3.amazonaws.com/seedream_images/43305587-e9f3-4a39-8fa1-99f57f6ca0df.png" alt="Sistema instalado">
+                    <img src="https://user-gen-media-assets.s3.amazonaws.com/seedream_images/ba5650b0-8931-4708-b15e-aaced946cc83.png" alt="Entrenamiento">
+                </div>
+
+                <div class="analysis-section">
+                    <h3>Implicaciones para Seguridad Operativa</h3>
+                    <p>Protección de vidas humanas, Protección de infraestructura (reducción de 60% en daños), Continuidad de operaciones educativas, Cumplimiento normativo y responsabilidad institucional, Fortalecimiento de confianza y reputación institucional.</p>
+                </div>
+
+                <div class="analysis-section">
+                    <h3>Capacitación y Desarrollo de Competencias</h3>
+                    <p>Desarrollo de competencias técnicas en control de incendios, Trabajo en equipo bajo presión, Familiarización tecnológica con sistemas de detección, Ejercicios de evacuación transferibles a operaciones navales.</p>
+                </div>
+
+                <div class="analysis-section">
+                    <h3>Análisis Costo-Beneficio</h3>
+                    <p>Inversión estimada: USD 150,000-300,000 + 5-10% mantenimiento anual. Retorno: 10-15 años.</p>
+                    <div class="cost-highlight">ROI positivo considerando evitación de daños potenciales (USD 2 millones) y beneficios intangibles</div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Conclusions -->
+            <div class="slide conclusions-slide" id="slide5">
+                <h2>CONCLUSIONES</h2>
+                <div class="conclusion-item">La implementación de un sistema CI es obligación legal y operativa, no discrecional</div>
+                <div class="conclusion-item">Genera impactos multidimensionales en seguridad, operaciones educativas y reputación institucional</div>
+                <div class="conclusion-item">Proporciona plataforma práctica para desarrollar competencias técnicas y de liderazgo transferibles</div>
+                <div class="conclusion-item">Análisis costo-beneficio demuestra viabilidad financiera y necesidad social</div>
+                <div class="conclusion-item">Fortalecerá la seguridad, eficiencia operativa y profesionalismo del personal naval ecuatoriano</div>
+                
+                <div class="final-statement">
+                    La implementación del sistema contra incendios en la ESTRIP representa una inversión estratégica que garantiza la protección del personal, continuidad operativa y fortalecimiento institucional de la Armada del Ecuador
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">◀ Anterior</button>
+                <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Siguiente ▶</button>
+            </div>
+            <div class="slide-counter">
+                <span id="currentSlide">1</span> de <span id="totalSlides">5</span>
+            </div>
+            <div class="slide-dots">
+                <div class="dot active" onclick="goToSlide(1)"></div>
+                <div class="dot" onclick="goToSlide(2)"></div>
+                <div class="dot" onclick="goToSlide(3)"></div>
+                <div class="dot" onclick="goToSlide(4)"></div>
+                <div class="dot" onclick="goToSlide(5)"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlideNum = 1;
+        const totalSlides = 5;
+
+        function updateSlideDisplay() {
+            // Hide all slides
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+            });
+
+            // Show current slide
+            const currentSlide = document.getElementById(`slide${currentSlideNum}`);
+            currentSlide.classList.add('active');
+
+            // Update counter
+            document.getElementById('currentSlide').textContent = currentSlideNum;
+
+            // Update dots
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index + 1 === currentSlideNum);
+            });
+
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentSlideNum === 1;
+            document.getElementById('nextBtn').disabled = currentSlideNum === totalSlides;
+        }
+
+        function changeSlide(direction) {
+            const newSlideNum = currentSlideNum + direction;
+            if (newSlideNum >= 1 && newSlideNum <= totalSlides) {
+                currentSlideNum = newSlideNum;
+                updateSlideDisplay();
+            }
+        }
+
+        function goToSlide(slideNum) {
+            if (slideNum >= 1 && slideNum <= totalSlides) {
+                currentSlideNum = slideNum;
+                updateSlideDisplay();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (e.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // Initialize
+        updateSlideDisplay();
+    </script>
+</body>
+</html>
